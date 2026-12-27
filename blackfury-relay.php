@@ -138,6 +138,9 @@ class BlackFury_Relay_Plugin {
 		}
 
 		$this->post = require_once( __DIR__ . '/includes/class-wp-discord-post-post.php' );
+		require_once __DIR__ . '/includes/class-blackfury-relay-phpbb-client.php';
+		require_once __DIR__ . '/includes/class-blackfury-relay-platforms.php';
+		BlackFury_Relay_Platforms::instance();
 
 		if ( 'yes' === get_option( 'blackfury_relay_enabled_for_cf7' ) && class_exists( 'WPCF7' ) ) {
 			$this->cf7 = include_once( __DIR__ . '/includes/class-wp-discord-post-contact-form-7.php' );

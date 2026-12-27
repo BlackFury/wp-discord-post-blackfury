@@ -95,6 +95,8 @@ try {
         wp_update_post( array( 'ID' => $id, 'post_title' => 'Synthetic edited probe' ) );
         do_action( 'blackfury_relay_deliver', $id );
         expect_true( 1 === count( $GLOBALS['requests'] ), 'Updating an article sent a duplicate.' );
+    } elseif ( 0 === strpos( $case, 'platform-' ) ) {
+        require __DIR__ . '/platform-cases.php';
     } elseif ( 0 === strpos( $case, 'independent-' ) ) {
         require __DIR__ . '/independent-cases.php';
     } elseif ( 0 === strpos( $case, 'relay-' ) ) {
