@@ -1,8 +1,9 @@
 <?php
 /**
- * WP Discord Post
+ * BlackFury Relay
  *
- * @author      Nicola Mustone
+ * @author      BlackFury
+ * @author      Nicola Mustone (original WP Discord Post)
  * @license     GPL-2.0+
  *
  * Plugin Name: BlackFury Relay
@@ -12,11 +13,12 @@
  * Update URI:  https://github.com/BlackFury/wp-discord-post-blackfury
  * Requires at least: 5.8
  * Requires PHP: 7.4
- * Author:      Nicola Mustone
- * Author URI:  https://nicola.blog/
+ * Author:      BlackFury
+ * Author URI:  https://github.com/BlackFury
  * Text Domain: blackfury-relay
  *
- * Original author retained; security maintenance: BlackFury contributors.
+ * Developed and maintained by BlackFury. Based on WP Discord Post by Nicola Mustone.
+ * Original attribution and provenance are preserved in docs/UPSTREAM.md.
  *
  * License:     GPL-2.0+
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt

@@ -1,6 +1,19 @@
 # Publications phpBB depuis BlackFury Relay
 
-Statut : proposition à valider avant implémentation.
+Statut : validé par l'utilisateur, avec les ajouts ci-dessous.
+
+## Compléments validés
+
+- Rubrique de première installation : **Le Forum**, identifiant public **9**.
+- Inclure l'image mise en avant, chargée depuis son URL source et cliquable
+  vers l'article. Pas de copie ou de téléchargement du fichier sur phpBB.
+- Faire évoluer Relay vers une plateforme de destinations : chaque destination
+  configurée possède sa configuration, son historique et son état de livraison.
+  Cette itération fournit Discord et phpBB et un registre extensible pour les
+  prochains fournisseurs, sans prétendre fournir des connecteurs supplémentaires.
+- Le compte, la longueur de l'introduction et les destinations restent configurables.
+- Le lancement du développement est expressément autorisé. Exécution native
+  dans le worktree existant, avec revue indépendante finale.
 
 ## Demande et cible
 

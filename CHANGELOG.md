@@ -1,5 +1,10 @@
 # Changelog
 
+## À paraître
+
+- Affiche BlackFury comme auteur et mainteneur de Relay ; conserve les crédits d'origine dans les sources et les archives de provenance.
+- Reporte la soumission à WordPress.org à une version plus avancée ; maintient le canal de distribution GitHub.
+
 ## 2.2.0 — Première version stable
 
 - Publication stable du parcours validé en bêta 2, sous l'identité indépendante BlackFury Relay.

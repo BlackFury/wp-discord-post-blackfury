@@ -1,5 +1,4 @@
 === BlackFury Relay ===
-Contributors: nicolamustone
 Tags: discord, post, publish, server, chat, gaming, streaming, twitch, community, blog, woocommerce, contact form 7, jetpack
 Requires at least: 5.8
 Requires PHP: 7.4
@@ -11,7 +10,8 @@ Preview, route and track WordPress article notifications sent to Discord.
 
 == Description ==
 
-BlackFury Relay builds on WP Discord Post 2.1.0 by Nicola Mustone.
+BlackFury Relay is developed and maintained by BlackFury.
+Original project credits and source provenance are preserved in docs/UPSTREAM.md.
 Version 2.2 adds webhook-only article delivery, saved-draft previews, category routing,
 per-article opt-out, and a delivery journal. See docs/RELAY.md for the user guide.
 Version 2.1.1 replaces the unsafe meme GET link with a capability- and nonce-protected POST action,

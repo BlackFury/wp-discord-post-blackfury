@@ -1,5 +1,14 @@
 # Publication et mises à jour BlackFury Relay
 
+La soumission à WordPress.org est reportée à une version plus avancée.
+Le canal GitHub reste le canal de distribution actuel. Avant une éventuelle
+soumission, préparer la transition vers les mises à jour WordPress.org, adapter
+la fiche de l'extension et effectuer les contrôles Plugin Check. Renseigner alors
+le compte WordPress.org réel de BlackFury dans le champ Contributors du readme.
+Les crédits publics de Relay désignent BlackFury comme auteur et mainteneur ;
+les crédits d'origine et les notices de licence restent dans les sources et
+[les archives de provenance](UPSTREAM.md).
+
 Le code de développement reste sur GitHub. Les installations WordPress utilisent les pièces jointes aux releases stables du dépôt BlackFury/wp-discord-post-blackfury. Les préversions restent disponibles comme ZIP à installer manuellement.
 
 Pour préparer une release stable, aligner la version du fichier principal et le Stable tag du readme, puis exécuter les vérifications du dépôt et tester l’installation sur une préproduction. Publier la release avec un tag de la forme vX.Y.Z et le ZIP construit par scripts/build.py sous le nom blackfury-relay-X.Y.Z.zip. Joindre son fichier SHA-256. L’archive doit contenir blackfury-relay/blackfury-relay.php.

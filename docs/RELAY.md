@@ -1,6 +1,6 @@
 # BlackFury Relay 2.2
 
-BlackFury Relay est un fork GPL de WP Discord Post par Nicola Mustone. La version 2.2 se concentre sur les articles WordPress et leur livraison vers Discord.
+BlackFury Relay est développé et maintenu par BlackFury sous licence GPL. La version 2.2 se concentre sur les articles WordPress et leur livraison vers Discord. Les crédits historiques sont conservés dans [les archives du projet](UPSTREAM.md).
 
 ## Installer et essayer
 

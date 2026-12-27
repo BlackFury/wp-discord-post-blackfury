@@ -1,5 +1,15 @@
 # Provenance
 
+## Crédits
+
+**BlackFury** assure le développement et la maintenance de BlackFury Relay.
+Le projet d'origine, **WP Discord Post 2.1.0**, est l'œuvre de **Nicola Mustone**
+([site de l'auteur](https://nicola.blog/)). Son nom, les notices de licence et
+la version originale archivée sous le tag `upstream-2.1.0` sont conservés.
+Ces crédits historiques ne désignent pas l'auteur d'origine comme mainteneur de Relay.
+
+## Archive d'origine
+
 - Projet : WP Discord Post, version **2.1.0**, auteur **Nicola Mustone**.
 - Dépôt : https://plugins.svn.wordpress.org/wp-discord-post/
 - Tag : https://plugins.svn.wordpress.org/wp-discord-post/tags/2.1.0/

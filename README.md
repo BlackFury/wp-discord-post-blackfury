@@ -2,8 +2,9 @@
 
 **BlackFury Relay 2.2.0** est la première version stable indépendante. Elle comprend l'import depuis WP Discord Post, les mises à jour vérifiées via GitHub, le routage des articles, l'aperçu Discord, une file de livraison et un journal. Voir le [guide utilisateur](docs/RELAY.md).
 
-Relay est basé sur WP Discord Post 2.1.0 de **Nicola Mustone**, sous licence
-**GPL-2.0-or-later**. Le correctif historique date de la version 2.1.1.
+Développé et maintenu par **BlackFury**, sous licence **GPL-2.0-or-later**.
+Les crédits de la version d'origine et sa provenance sont conservés dans
+[les archives du projet](docs/UPSTREAM.md). Le correctif historique date de la version 2.1.1.
 
 ## Correctif
 
