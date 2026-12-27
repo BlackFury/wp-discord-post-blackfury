@@ -6,6 +6,22 @@ $destination_id = 'fixture-phpbb';
 $destination = array( 'provider' => 'phpbb', 'label' => 'Forum fixture', 'enabled' => true, 'url' => 'https://forum.example.invalid/forums/', 'connection' => 'fixture', 'secret' => str_repeat( 's', 64 ), 'forum' => 9, 'words' => 150 );
 update_option( BlackFury_Relay_Platforms::DESTINATIONS, array( $destination_id => $destination ), false );
 $post_id = wp_insert_post( array( 'post_title' => 'Topic title', 'post_excerpt' => 'Manual introduction', 'post_content' => '<p>Automatic introduction</p>', 'post_status' => 'draft' ) );
+if ( 'platform-admin' === $case ) {
+    expect_true( class_exists( 'BlackFury_Relay_Platform_Admin' ), 'Platform configuration screen missing.' );
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $_POST = array( '_wpnonce' => wp_create_nonce( BlackFury_Relay_Platform_Admin::ACTION ), 'operation' => 'save', 'destination' => $destination_id, 'label' => 'Edited label', 'url' => $destination['url'], 'connection' => 'fixture', 'secret' => '', 'forum' => '9', 'words' => '150', 'enabled' => '1' );
+    wp_set_current_user( $GLOBALS['subscriber_id'] );
+    $rejected = false;
+    try { do_action( 'admin_post_' . BlackFury_Relay_Platform_Admin::ACTION ); } catch ( TestStop $e ) { $rejected = 403 === $e->status; }
+    expect_true( $rejected, 'Subscriber changed platform connection.' );
+    wp_set_current_user( $GLOBALS['admin_id'] );
+    $_POST['_wpnonce'] = wp_create_nonce( BlackFury_Relay_Platform_Admin::ACTION );
+    try { do_action( 'admin_post_' . BlackFury_Relay_Platform_Admin::ACTION ); } catch ( TestRedirect $e ) {}
+    expect_true( str_repeat( 's', 64 ) === BlackFury_Relay_Platforms::destinations()[$destination_id]['secret'], 'Empty password field erased connection secret.' );
+    ob_start(); ( new BlackFury_Relay_Platform_Admin( false ) )->screen(); $html = ob_get_clean();
+    expect_true( false === strpos( $html, str_repeat( 's', 64 ) ), 'Settings/journal echoed secret.' );
+    return;
+}
 if ( 'platform-payload' === $case ) {
     $image_id = wp_insert_attachment( array( 'post_title' => 'Image', 'post_mime_type' => 'image/jpeg', 'guid' => 'https://example.invalid/featured.jpg' ), '', $post_id );
     update_post_meta( $image_id, '_wp_attached_file', 'featured.jpg' );

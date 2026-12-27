@@ -49,6 +49,8 @@ add_filter( 'pre_http_request', function ( $pre, $args, $url ) {
 
 // All of these are synthetic fixtures, never account credentials.
 $GLOBALS['fixture_options'] = array(
+	'blackfury_relay_discord_enabled' => 'yes',
+	'blackfury_relay_destinations' => array(),
     'blackfury_relay_post_bot_username' => 'Synthetic BlackFury',
     'blackfury_relay_post_avatar_url' => 'https://example.invalid/avatar.png',
     'blackfury_relay_post_bot_token' => 'synthetic-test-token',

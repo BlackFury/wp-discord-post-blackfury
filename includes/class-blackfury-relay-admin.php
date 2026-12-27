@@ -54,6 +54,8 @@ class BlackFury_Relay_Dashboard {
 		$route = $this->relay->destination( $post, 'auto' );
 		$card = $this->posts->preview( $post, ! blackfury_relay_post_is_embed_enabled() );
 		$settings = array(
+			'platforms' => array_values( array_map( static function ( $id, $d ) { return array( 'id' => $id, 'label' => $d['label'] ); }, array_keys( array_filter( BlackFury_Relay_Platforms::destinations(), static function ( $d ) { return ! empty( $d['enabled'] ); } ) ), array_values( array_filter( BlackFury_Relay_Platforms::destinations(), static function ( $d ) { return ! empty( $d['enabled'] ); } ) ) ) ),
+			'excludedMeta' => BlackFury_Relay_Platforms::EXCLUDED,
 			'meta' => BlackFury_Relay_Delivery::OVERRIDE,
 			'channels' => $channels,
 			'route' => array( 'label' => $route['label'], 'color' => $route['color'] ?? '' ),
@@ -227,7 +229,7 @@ class BlackFury_Relay_Dashboard {
 		);
 		?>
 		<div class="wrap bfr-wrap">
-			<header class="bfr-hero"><p class="bfr-eyebrow">WORDPRESS → DISCORD</p><h1>BlackFury Relay</h1><p><?php esc_html_e( 'Choose where your articles go and track each delivery.', 'blackfury-relay' ); ?></p></header>
+			<header class="bfr-hero"><p class="bfr-eyebrow">WORDPRESS → DISCORD · phpBB</p><h1>BlackFury Relay</h1><p><?php esc_html_e( 'Choose where your articles go and track each delivery.', 'blackfury-relay' ); ?></p><a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=blackfury-relay-destinations' ) ); ?>"><?php esc_html_e( 'Destinations and monitoring', 'blackfury-relay' ); ?></a></header>
 			<?php if ( BlackFury_Relay_Plugin::delivery_paused() ) : ?>
 				<div class="notice notice-warning"><p><?php esc_html_e( 'Relay delivery is paused. Open Migration to finish switching from WP Discord Post.', 'blackfury-relay' ); ?></p></div>
 			<?php endif; ?>
@@ -289,7 +291,9 @@ class BlackFury_Relay_Dashboard {
 			'orderby' => 'modified',
 		) );
 		?>
-		<section class="bfr-panel bfr-journal">
+		<section id="bfr-journal" class="bfr-panel bfr-journal">
+			<h2>Discord</h2>
+			<form method="get"><input type="hidden" name="page" value="blackfury-relay"><label><?php esc_html_e( 'Filter by channel', 'blackfury-relay' ); ?> <select name="bfr_channel"><option value=""><?php esc_html_e( 'All channels', 'blackfury-relay' ); ?></option><option value="legacy" <?php selected( isset( $_GET['bfr_channel'] ) && 'legacy' === $_GET['bfr_channel'] ); ?>><?php esc_html_e( 'Existing webhook', 'blackfury-relay' ); ?></option><?php $this->channel_choices( isset( $_GET['bfr_channel'] ) && is_string( $_GET['bfr_channel'] ) ? sanitize_key( $_GET['bfr_channel'] ) : '', BlackFury_Relay_Delivery::channels() ); ?></select></label> <?php submit_button( __( 'Filter', 'blackfury-relay' ), 'secondary', 'submit', false ); ?></form>
 			<h2><?php esc_html_e( 'Delivery journal', 'blackfury-relay' ); ?></h2>
 			<p><?php esc_html_e( 'Last 50 tracked articles. Pending deliveries use WordPress scheduled tasks.', 'blackfury-relay' ); ?></p>
 			<?php if ( ! $posts ) : ?><p><?php esc_html_e( 'No tracked articles yet.', 'blackfury-relay' ); ?></p><?php else : ?>
@@ -299,6 +303,8 @@ class BlackFury_Relay_Dashboard {
 			</tr></thead><tbody>
 			<?php foreach ( $posts as $post ) :
 				$job = get_post_meta( $post->ID, BlackFury_Relay_Delivery::JOB, true );
+				$filter = isset( $_GET['bfr_channel'] ) && is_string( $_GET['bfr_channel'] ) ? sanitize_key( $_GET['bfr_channel'] ) : '';
+				if ( $filter && $filter !== ( $job['route'] ?? '' ) ) { continue; }
 				$status = $job['status'];
 				?>
 				<tr>

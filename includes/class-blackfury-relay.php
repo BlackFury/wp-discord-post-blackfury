@@ -88,6 +88,7 @@ class BlackFury_Relay_Delivery {
 	}
 
 	public function enqueue( $id, WP_Post $post, $update, $before ) {
+		if ( 'yes' !== get_option( 'blackfury_relay_discord_enabled', 'yes' ) ) { return; }
 		// Core calls this after REST meta and terms are saved, including for scheduled articles.
 		if ( BlackFury_Relay_Plugin::delivery_paused() || 'publish' !== $post->post_status || ( $before && 'publish' === $before->post_status ) || 'post' !== $post->post_type
 			|| get_post_meta( $id, '_blackfury_relay_published', true )
@@ -147,6 +148,7 @@ class BlackFury_Relay_Delivery {
 				return;
 			}
 			$post = get_post( $id );
+			if ( 'yes' !== get_option( 'blackfury_relay_discord_enabled', 'yes' ) ) { $this->finish( $id, $job, 'skipped', 'destination_disabled' ); return; }
 			if ( ! $post || 'publish' !== $post->post_status || '' !== $post->post_password
 				|| get_post_meta( $id, '_blackfury_relay_published', true ) ) {
 				$this->finish( $id, $job, 'skipped', 'not_eligible' );

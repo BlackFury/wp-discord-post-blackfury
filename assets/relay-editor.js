@@ -25,8 +25,21 @@
         const options = selected ? choices : [...choices, {value, label: __('Unavailable channel', 'blackfury-relay')}];
         const card = settings.card.embed;
         return h(Panel, {name: 'blackfury-relay', title: 'BlackFury Relay'},
+            ...(settings.platforms || []).map(function (destination) {
+                const excluded = state.meta[settings.excludedMeta] || [];
+                return h(wp.components.CheckboxControl, {
+                    key: destination.id,
+                    label: destination.label,
+                    checked: !excluded.includes(destination.id),
+                    onChange: function (enabled) {
+                        const next = excluded.filter(function (id) { return id !== destination.id; });
+                        if (!enabled) next.push(destination.id);
+                        editPost({meta: {[settings.excludedMeta]: next}});
+                    }
+                });
+            }),
             h(wp.components.SelectControl, {
-                label: __('Destination', 'blackfury-relay'),
+                label: __('Discord destination', 'blackfury-relay'),
                 value,
                 options,
                 onChange: function (next) { editPost({meta: {[settings.meta]: next}}); }
