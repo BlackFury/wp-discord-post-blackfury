@@ -10,6 +10,8 @@ class main {
 		$stream = $this->request->getContent( true );
 		$body = is_resource( $stream ) ? stream_get_contents( $stream, 65537 ) : '';
 		$result = $this->gateway->handle( $operation, $headers, $body, $this->request->isSecure() );
-		return new \Symfony\Component\HttpFoundation\JsonResponse( $result[1], $result[0], array( 'Cache-Control' => 'no-store', 'X-Content-Type-Options' => 'nosniff' ) );
+		$response_headers = array( 'Cache-Control' => 'no-store', 'X-Content-Type-Options' => 'nosniff' );
+		if ( 429 === $result[0] && is_int( $result[1]['retry_after'] ?? null ) ) { $response_headers['Retry-After'] = (string) max( 1, $result[1]['retry_after'] ); }
+		return new \Symfony\Component\HttpFoundation\JsonResponse( $result[1], $result[0], $response_headers );
 	}
 }

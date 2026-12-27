@@ -8,7 +8,7 @@ journal Discord existant reste accessible et peut être filtré par salon.
 ## Installer le connecteur phpBB
 
 Tester d'abord sur une copie du forum et sauvegarder WordPress et phpBB.
-Le connecteur cible phpBB **3.3.17** et PHP **7.4+** ; la recette utilise PHP 8.3
+Le connecteur cible phpBB **3.3.17** et PHP **7.4+** avec DOM/XML ; la recette utilise PHP 8.3
 et SQLite. Les autres versions et moteurs SQL nécessitent une recette dédiée.
 
 1. Décompresser `blackfury-phpbb-relay-0.1.0.zip` dans le répertoire `ext` du
@@ -28,6 +28,11 @@ et SQLite. Les autres versions et moteurs SQL nécessitent une recette dédiée.
    secret actuel ; le remplacer révoque le précédent. Activer le connecteur.
 
 Les requêtes nécessitent HTTPS de bout en bout et des horloges correctes.
+Le délai anti-flood du compte et les limites de longueur du forum sont respectés.
+Les demandes limitées attendent le délai annoncé, avec trois tentatives au maximum.
+Pour un compte de publication automatisée, l'administrateur phpBB peut accorder
+explicitement la permission native d'ignorer le délai anti-flood si cela convient
+au fonctionnement de sa rubrique. Les droits de modération restent indépendants.
 Derrière un proxy TLS, configurer correctement la détection HTTPS de phpBB.
 Le routage doit accepter `app.php/blackfury-relay/v1/check` ; aucune modification
 du cœur phpBB ni dépendance à w3all n'est nécessaire.
@@ -54,6 +59,7 @@ accompagnent l'introduction. L'image mise en avant, si présente, est affichée
 depuis son URL source et renvoie à l'article lorsqu'on clique dessus : le fichier
 n'est pas copié dans phpBB. Sa disponibilité et sa taille dépendent du site source.
 Les visiteurs du forum chargent cette image depuis le serveur qui l'héberge.
+Les URL utilisées doivent être des URL HTTPS brutes, sans entités HTML.
 
 Les brouillons, articles privés et protégés sont exclus. Les publications
 programmées utilisent WP-Cron. L'activation n'importe pas les anciens articles.
@@ -92,11 +98,13 @@ WordPress des articles concernés.
 Désactiver les destinations avant le retour au ZIP précédent de Relay. La
 version 2.2.0 ignore les nouvelles tâches et leurs données restent dans WordPress.
 Désactiver le connecteur phpBB arrête ses endpoints. Les sujets existants restent
-en place. Les tables des références et des nonces sont conservées même après
+en place. Les tables des références, des nonces et des verrous de compte sont conservées même après
 « Supprimer les données » pour éviter une recréation accidentelle après
 réinstallation ; les sauvegarder avec la base et réconcilier avant toute
 suppression manuelle de ces tables. La suppression des données retire les
 réglages et le module ACP ; ne pas réactiver sans reconfiguration.
+Après une interruption du connecteur, un verrou de compte peut retarder un
+nouvel envoi jusqu'à cinq minutes ; il expire automatiquement.
 
 Le connecteur et cette préversion n'ont pas encore été installés sur le forum
 BlackFury Communauté réel. Une recette réelle séparée reste nécessaire.

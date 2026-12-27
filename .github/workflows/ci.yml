@@ -33,7 +33,7 @@ jobs:
         env:
           WP_TEST_ROOT: ${{ github.workspace }}/.test-env/wordpress
       - run: python3 scripts/setup_phpbb.py
-      - run: php tests/phpbb-integration.php
+      - run: php tests/phpbb-run.php
         env:
           PHPBB_TEST_ROOT: ${{ github.workspace }}/.test-env/phpbb
       - run: find phpbb -name '*.php' -print0 | xargs -0 -n1 php -l

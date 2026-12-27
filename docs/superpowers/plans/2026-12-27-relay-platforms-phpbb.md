@@ -63,6 +63,6 @@
 
 ### Task 5: Independent review and delivery
 
-- [ ] Fresh reviewer examines complete diff, spec and verification; fix important findings with regression tests.
-- [ ] Run the final required checks and report exact outcomes.
-- [ ] Deliver local ZIPs, branch and setup instructions. Publishing a new GitHub release or deploying the forum connector is a separate action.
+- [x] Fresh reviewer examines complete diff, spec and verification; fix important findings with regression tests.
+- [x] Run the final required checks and report exact outcomes.
+- [x] Deliver local ZIPs, branch and setup instructions. Publishing a new GitHub release or deploying the forum connector is a separate action.

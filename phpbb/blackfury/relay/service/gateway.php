@@ -63,20 +63,64 @@ class gateway {
 		if ( ! $this->config['allow_bbcode'] || ! $this->auth->acl_get( 'f_bbcode', $forum_id ) || ! $this->config['allow_post_links'] || ( $article['image'] && ! $this->auth->acl_get( 'f_img', $forum_id ) ) ) { return $this->reply( 403, 'format_permissions' ); }
 		$hash = hash( 'sha256', json_encode( array( $forum_id, $article ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
 		if ( $existing ) { return hash_equals( $existing['payload_hash'], $hash ) ? $this->status( $existing, $forum_id ) : $this->reply( 409, 'conflict' ); }
-		if ( ! $this->unique( $table, array( 'publication' => $key, 'payload_hash' => $hash, 'forum_id' => $forum_id, 'topic_id' => 0, 'post_id' => 0, 'created' => time() ) ) ) { return $this->reply( 409, 'unconfirmed' ); }
-		// Once claimed, any exception/worker death requires reconciliation. Never automatically delete the claim.
 		require_once $this->root . 'includes/functions_posting.' . $this->ext;
-		$message = self::literal( $article['introduction'] ) . "\n\n";
-		if ( $article['image'] ) { $message .= '[url=' . $article['url'] . '][img]' . $article['image'] . "[/img][/url]\n\n"; }
-		$message .= '[url=' . $article['url'] . ']Lire l’article complet[/url]';
+		$prepared = $this->prepare_message( $article );
+		if ( false === $prepared ) { return $this->reply( 422, 'invalid_message' ); }
+		$lease = null; $actor = (int) $this->user->data['user_id']; $accounts = $this->prefix . 'bf_relay_accounts';
+		$interval = (int) $this->config['flood_interval'];
+		if ( $interval > 0 && ! $this->auth->acl_get( 'u_ignoreflood' ) && ! $this->auth->acl_get( 'f_ignoreflood', $forum_id ) ) {
+			$this->db->sql_query( "DELETE FROM $accounts WHERE user_id=$actor AND expires < " . time() );
+			$lease = bin2hex( random_bytes( 16 ) );
+			if ( ! $this->unique( $accounts, array( 'user_id' => $actor, 'lease' => $lease, 'expires' => time() + 300 ) ) ) { return $this->reply( 429, 'rate_limit', array( 'retry_after' => 30 ) ); }
+		}
+		try {
+			if ( null !== $lease ) {
+				$actor_row = $this->row( 'SELECT user_lastpost_time FROM ' . USERS_TABLE . " WHERE user_id=$actor" );
+				$remaining = $interval - ( time() - (int) $actor_row['user_lastpost_time'] );
+				if ( $remaining > 0 ) { return $this->reply( 429, 'rate_limit', array( 'retry_after' => $remaining ) ); }
+			}
+			if ( ! $this->unique( $table, array( 'publication' => $key, 'payload_hash' => $hash, 'forum_id' => $forum_id, 'topic_id' => 0, 'post_id' => 0, 'created' => time() ) ) ) { return $this->reply( 409, 'unconfirmed' ); }
+			// After this durable claim, any worker death needs reconciliation, never automatic release.
+			$message = $prepared['message'];
+			$data = array( 'forum_id' => $forum_id, 'topic_title' => htmlspecialchars( $article['title'], ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8' ), 'icon_id' => 0, 'enable_bbcode' => true, 'enable_smilies' => false, 'enable_urls' => true, 'enable_sig' => false, 'message' => $message, 'message_md5' => md5( $message ), 'bbcode_bitfield' => $prepared['bitfield'], 'bbcode_uid' => $prepared['uid'], 'post_edit_locked' => 0, 'notify_set' => false, 'notify' => false, 'post_time' => time(), 'forum_name' => $forum['forum_name'], 'enable_indexing' => true );
+			$poll = array();
+			submit_post( 'post', $data['topic_title'], $this->user->data['username'], POST_NORMAL, $poll, $data );
+			if ( empty( $data['topic_id'] ) || empty( $data['post_id'] ) ) { return $this->reply( 409, 'unconfirmed' ); }
+			$this->db->sql_query( "UPDATE $table SET topic_id=" . (int) $data['topic_id'] . ', post_id=' . (int) $data['post_id'] . " WHERE $where" );
+			return $this->status( array( 'topic_id' => $data['topic_id'], 'post_id' => $data['post_id'], 'forum_id' => $forum_id ), $forum_id );
+		} finally {
+			if ( null !== $lease ) { $this->db->sql_query( "DELETE FROM $accounts WHERE user_id=$actor AND lease='" . $this->db->sql_escape( $lease ) . "'" ); }
+		}
+	}
+	/** Parse only our formatting. Insert the author's introduction as XML text after parsing. */
+	private function prepare_message( array $article ) {
+		if ( preg_match( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', $article['introduction'] ) ) { return false; }
+		$footer = '';
+		if ( $article['image'] ) { $footer .= '[url=' . $article['url'] . '][img]' . $article['image'] . "[/img][/url]\n\n"; }
+		$footer .= '[url=' . $article['url'] . ']Lire l’article complet[/url]';
+		$literal = htmlspecialchars( $article['introduction'], ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8' );
+		$validation = $literal . "\n\n" . $footer;
 		$uid = ''; $bitfield = ''; $flags = 0;
-		generate_text_for_storage( $message, $uid, $bitfield, $flags, true, true, false );
-		$data = array( 'forum_id' => $forum_id, 'topic_title' => self::literal( $article['title'] ), 'icon_id' => 0, 'enable_bbcode' => true, 'enable_smilies' => false, 'enable_urls' => true, 'enable_sig' => false, 'message' => $message, 'message_md5' => md5( $message ), 'bbcode_bitfield' => $bitfield, 'bbcode_uid' => $uid, 'post_edit_locked' => 0, 'notify_set' => false, 'notify' => false, 'post_time' => time(), 'forum_name' => $forum['forum_name'], 'enable_indexing' => true );
-		$poll = array();
-		submit_post( 'post', $data['topic_title'], $this->user->data['username'], POST_NORMAL, $poll, $data );
-		if ( empty( $data['topic_id'] ) || empty( $data['post_id'] ) ) { return $this->reply( 409, 'unconfirmed' ); }
-		$this->db->sql_query( "UPDATE $table SET topic_id=" . (int) $data['topic_id'] . ', post_id=' . (int) $data['post_id'] . " WHERE $where" );
-		return $this->status( array( 'topic_id' => $data['topic_id'], 'post_id' => $data['post_id'], 'forum_id' => $forum_id ), $forum_id );
+		if ( generate_text_for_storage( $validation, $uid, $bitfield, $flags, false, false, false, false, false, false, false ) ) { return false; }
+		// Equal character counts keep the native min/max checks identical in both passes.
+		$placeholder = str_repeat( 'X', mb_strlen( $literal, 'UTF-8' ) );
+		$message = $placeholder . "\n\n" . $footer;
+		if ( generate_text_for_storage( $message, $uid, $bitfield, $flags, true, true, false, true, false, false, true ) ) { return false; }
+		if ( '' !== $placeholder ) {
+			$document = new \DOMDocument();
+			$prior = libxml_use_internal_errors( true );
+			$loaded = $document->loadXML( $message, LIBXML_NONET );
+			libxml_clear_errors(); libxml_use_internal_errors( $prior );
+			if ( ! $loaded ) { return false; }
+			$replaced = false;
+			foreach ( ( new \DOMXPath( $document ) )->query( '//text()' ) as $node ) {
+				$at = strpos( $node->nodeValue, $placeholder );
+				if ( false !== $at ) { $node->nodeValue = substr( $node->nodeValue, 0, $at ) . $article['introduction'] . substr( $node->nodeValue, $at + strlen( $placeholder ) ); $replaced = true; break; }
+			}
+			if ( ! $replaced ) { return false; }
+			$message = $document->saveXML( $document->documentElement );
+		}
+		return compact( 'message', 'uid', 'bitfield' );
 	}
 	private function status( $record, $forum_id ) {
 		if ( (int) $record['forum_id'] !== $forum_id ) { return $this->reply( 409, 'conflict' ); }
@@ -86,9 +130,9 @@ class gateway {
 		return $this->reply( 200, ITEM_APPROVED === (int) $post['post_visibility'] ? 'accepted' : 'moderated', array( 'forum_id' => $forum_id, 'topic_id' => (int) $record['topic_id'], 'post_id' => (int) $record['post_id'] ) );
 	}
 	public static function url( $url ) {
+		if ( is_string( $url ) && html_entity_decode( $url, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) !== $url ) { return false; }
 		if ( ! is_string( $url ) || strlen( $url ) > 2048 || preg_match( '/[\x00-\x20\[\]<>"\'\\\\]/', $url ) || ! filter_var( $url, FILTER_VALIDATE_URL ) ) { return false; }
 		$p = parse_url( $url );
 		return $p && 'https' === ( $p['scheme'] ?? '' ) && ! isset( $p['user'] ) && ! isset( $p['pass'] ) && ! isset( $p['port'] );
 	}
-	public static function literal( $text ) { return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), htmlspecialchars( $text, ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8' ) ); }
 }

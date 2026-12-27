@@ -42,4 +42,5 @@ if not BOARD.exists():
     (BOARD / 'install').rename(BOARD / 'installer-disabled')
 shutil.copytree(ROOT / 'phpbb/blackfury/relay', BOARD / 'ext/blackfury/relay', dirs_exist_ok=True)
 subprocess.run([PHP, str(BOARD / 'bin/phpbbcli.php'), 'extension:enable', 'blackfury/relay', '--no-interaction'], cwd=BOARD, check=True)
+subprocess.run([PHP, str(BOARD / 'bin/phpbbcli.php'), 'db:migrate', '--no-interaction'], cwd=BOARD, check=True)
 print('PHPBB_TEST_ROOT=' + str(BOARD))

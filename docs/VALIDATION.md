@@ -16,8 +16,13 @@ cliquable, le texte BBCode littéral, deux processus concurrents pour la même
 référence, la réponse perdue, le conflit de contenu, une référence interrompue,
 les ACL, la modération native, une rubrique verrouillée, un compte inactif,
 les restrictions de rubrique, les rejeux et la révocation de la connexion.
+La suite phpBB comporte sept scénarios exécutés en processus séparés. Les
+régressions de revue vérifient le texte réellement visible, les URL contenant
+des entités, les limites minimale/maximale, le délai anti-flood du compte et
+deux articles distincts soumis simultanément. Les refus de validation et de
+limitation ne revendiquent aucune référence de publication.
 
-Les archives sont séparées : 34 fichiers WordPress et 16 fichiers phpBB,
+Les archives sont séparées : 34 fichiers WordPress et 17 fichiers phpBB,
 chacune avec licence, comparaison aux sources et SHA-256. La procédure de
 construction ne remplace pas les artefacts publiés de la stable 2.2.0.
 
@@ -26,6 +31,8 @@ le service natif et la base locale, sans échange HTTPS entre deux serveurs.
 Le forum BlackFury Communauté réel, les autres moteurs SQL, les autres versions
 phpBB et la réception HTTPS derrière le proxy de production restent à recetter.
 Le suivi affiche le dernier état connu et ne sonde pas en continu les plateformes.
+Point de présentation à harmoniser : le nouveau sous-écran de destinations
+conserve les styles WordPress standards, sans charger l'habillage Relay dédié.
 
 ## Version stable 2.2.0
 
