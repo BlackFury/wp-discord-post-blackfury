@@ -1,0 +1,15 @@
+{% INCLUDE 'overall_header.html' %}
+<h1>{{ lang('ACP_BLACKFURY_RELAY') }}</h1>
+<p>{{ lang('BFR_HELP') }}</p>
+<form id="blackfury_relay" method="post" action="{{ U_ACTION }}">
+<fieldset>
+<dl><dt><label for="enabled">{{ lang('BFR_ENABLED') }}</label></dt><dd><input id="enabled" type="checkbox" name="enabled" value="1"{% if BFR_ENABLED %} checked{% endif %}></dd></dl>
+<dl><dt><label for="connection">{{ lang('BFR_CONNECTION') }}</label></dt><dd><input id="connection" name="connection" value="{{ BFR_CONNECTION }}" maxlength="64" required></dd></dl>
+<dl><dt><label for="source">{{ lang('BFR_SOURCE') }}</label></dt><dd><input id="source" type="url" name="source" value="{{ BFR_SOURCE }}" required></dd></dl>
+<dl><dt><label for="secret">{{ lang('BFR_SECRET') }}</label></dt><dd><input id="secret" type="password" name="secret" value="" autocomplete="new-password" minlength="32" maxlength="256"><p>{{ lang('BFR_KEEP_SECRET') }}</p></dd></dl>
+<dl><dt><label for="user_id">{{ lang('BFR_USER') }}</label></dt><dd><input id="user_id" type="number" min="2" name="user_id" value="{{ BFR_USER }}" required></dd></dl>
+<dl><dt><label for="forums">{{ lang('BFR_FORUMS') }}</label></dt><dd><input id="forums" name="forums" value="{{ BFR_FORUMS }}" placeholder="9" required></dd></dl>
+</fieldset>
+<fieldset class="submit-buttons"><input class="button1" type="submit" name="submit" value="{{ lang('SUBMIT') }}">{{ S_FORM_TOKEN }}</fieldset>
+</form>
+{% INCLUDE 'overall_footer.html' %}

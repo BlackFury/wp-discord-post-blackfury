@@ -1,0 +1,15 @@
+services:
+    blackfury.relay.gateway:
+        class: blackfury\relay\service\gateway
+        arguments:
+            - '@dbal.conn'
+            - '@config'
+            - '@user'
+            - '@auth'
+            - '@config_text'
+            - '%core.table_prefix%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+    blackfury.relay.controller:
+        class: blackfury\relay\controller\main
+        arguments: ['@blackfury.relay.gateway', '@symfony_request']

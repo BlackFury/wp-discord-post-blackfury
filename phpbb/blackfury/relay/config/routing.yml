@@ -1,0 +1,6 @@
+blackfury_relay_api:
+    path: /blackfury-relay/v1/{operation}
+    defaults: { _controller: blackfury.relay.controller:handle }
+    requirements:
+        operation: check|publish|status
+    methods: [POST]
