@@ -19,5 +19,7 @@ class v010 extends \phpbb\db\migration\migration {
 		array( 'module.add', array( 'acp', 'ACP_BLACKFURY_RELAY', array( 'module_basename' => '\blackfury\relay\acp\main_module', 'modes' => array( 'settings' ) ) ) ),
 	); }
 	// Durable publication references intentionally survive disable and purge-data.
+	public function revert_data() { return array( array( 'custom', array( array( $this, 'remove_secret' ) ) ) ); }
+	public function remove_secret() { $this->db->sql_query( "DELETE FROM {$this->table_prefix}config_text WHERE config_name='blackfury_relay_secret'" ); }
 	// Deleting these references could allow previously published articles to be duplicated.
 }

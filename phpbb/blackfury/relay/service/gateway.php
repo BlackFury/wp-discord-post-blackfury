@@ -7,6 +7,12 @@ class gateway {
 		$this->db = $db; $this->config = $config; $this->user = $user; $this->auth = $auth; $this->text = $text; $this->prefix = $prefix; $this->root = $root; $this->ext = $ext;
 	}
 	private function reply( $code, $status, $extra = array() ) { return array( $code, array_merge( array( 'protocol' => 1, 'status' => $status ), $extra ) ); }
+	private function row( $sql ) {
+		$result = $this->db->sql_query( $sql );
+		$row = $this->db->sql_fetchrow( $result );
+		$this->db->sql_freeresult( $result );
+		return $row;
+	}
 	private function unique( $table, $values ) {
 		$this->db->sql_return_on_error( true );
 		$result = $this->db->sql_query( 'INSERT INTO ' . $table . ' ' . $this->db->sql_build_array( 'INSERT', $values ) );
@@ -15,7 +21,7 @@ class gateway {
 	}
 	public function handle( $operation, array $headers, $body, $secure ) {
 		if ( ! $secure || empty( $this->config['blackfury_relay_enabled'] ) ) { return $this->reply( 403, 'disabled' ); }
-		if ( ! in_array( $operation, array( 'check', 'publish', 'status' ), true ) || ! is_string( $body ) || strlen( $body ) > 16384 ) { return $this->reply( 400, 'invalid' ); }
+		if ( ! in_array( $operation, array( 'check', 'publish', 'status' ), true ) || ! is_string( $body ) || strlen( $body ) > 65536 ) { return $this->reply( 400, 'invalid' ); }
 		$connection = $headers['connection'] ?? ''; $time = $headers['time'] ?? ''; $nonce = $headers['nonce'] ?? ''; $signature = $headers['signature'] ?? '';
 		$secret = $this->text->get( 'blackfury_relay_secret' );
 		if ( ! is_string( $connection ) || ! is_string( $time ) || ! is_string( $nonce ) || ! is_string( $signature ) || ! preg_match( '/^[a-zA-Z0-9_-]{1,64}$/D', $connection ) || $connection !== ( $this->config['blackfury_relay_connection'] ?? '' ) || ! ctype_digit( $time ) || abs( time() - (int) $time ) > 300 || ! preg_match( '/^[a-zA-Z0-9-]{16,64}$/D', $nonce ) || ! is_string( $secret ) || strlen( $secret ) < 32 || ! preg_match( '/^[a-f0-9]{64}$/D', $signature ) ) { return $this->reply( 401, 'unauthorized' ); }
@@ -27,7 +33,7 @@ class gateway {
 		$forum_id = $payload['forum_id'] ?? null;
 		if ( ! is_array( $payload ) || ! is_int( $forum_id ) || ! in_array( (string) $forum_id, explode( ',', $this->config['blackfury_relay_forums'] ?? '' ), true ) ) { return $this->reply( 403, 'forum_denied' ); }
 		// Temporarily bind native phpBB posting to the account selected by the forum administrator.
-		$row = $this->db->sql_fetchrow( $this->db->sql_query( 'SELECT * FROM ' . USERS_TABLE . ' WHERE user_id=' . (int) ( $this->config['blackfury_relay_user'] ?? 0 ) ) );
+		$row = $this->row( 'SELECT * FROM ' . USERS_TABLE . ' WHERE user_id=' . (int) ( $this->config['blackfury_relay_user'] ?? 0 ) );
 		if ( ! $row || USER_NORMAL !== (int) $row['user_type'] || empty( $row['user_id'] ) || ANONYMOUS === (int) $row['user_id'] || ! empty( $this->config['board_disable'] ) ) { return $this->reply( 403, 'account_denied' ); }
 		$saved = $this->user->data;
 		$row['is_registered'] = true; $row['is_bot'] = false;
@@ -36,18 +42,19 @@ class gateway {
 		finally { $this->user->data = $saved; $this->auth->acl( $saved ); }
 	}
 	private function authorized( $operation, $payload, $forum_id, $connection ) {
-		$forum = $this->db->sql_fetchrow( $this->db->sql_query( 'SELECT * FROM ' . FORUMS_TABLE . ' WHERE forum_id=' . $forum_id ) );
+		$forum = $this->row( 'SELECT * FROM ' . FORUMS_TABLE . ' WHERE forum_id=' . $forum_id );
 		if ( ! $forum || FORUM_POST !== (int) $forum['forum_type'] || ITEM_LOCKED === (int) $forum['forum_status'] || ! empty( $forum['forum_password'] ) || ! $this->auth->acl_get( 'f_list', $forum_id ) || ! $this->auth->acl_get( 'f_read', $forum_id ) || ! $this->auth->acl_get( 'f_post', $forum_id ) ) { return $this->reply( 403, 'permissions' ); }
 		// A ban applies to the bound account, independently of the visitor reaching this route.
 		$ban = $this->user->check_ban( (int) $this->user->data['user_id'], false, $this->user->data['user_email'], true );
 		if ( $ban ) { return $this->reply( 403, 'account_denied' ); }
+		if ( ! $this->config['allow_post_links'] || ! $this->config['allow_bbcode'] || ! $this->auth->acl_get( 'f_bbcode', $forum_id ) ) { return $this->reply( 403, 'format_permissions' ); }
 		if ( 'check' === $operation ) { return $this->reply( 200, 'ready', array( 'forum_id' => $forum_id, 'can_image' => (bool) ( $this->config['allow_bbcode'] && $this->auth->acl_get( 'f_bbcode', $forum_id ) && $this->auth->acl_get( 'f_img', $forum_id ) ) ) ); }
 		$reference = $payload['reference'] ?? '';
 		if ( ! is_string( $reference ) || ! preg_match( '/^[a-zA-Z0-9-]{16,64}$/D', $reference ) ) { return $this->reply( 400, 'invalid_reference' ); }
 		$key = hash( 'sha256', $connection . ':' . $reference );
 		$table = $this->prefix . 'bf_relay_posts';
 		$where = "publication='" . $this->db->sql_escape( $key ) . "'";
-		$existing = $this->db->sql_fetchrow( $this->db->sql_query( "SELECT * FROM $table WHERE $where" ) );
+		$existing = $this->row( "SELECT * FROM $table WHERE $where" );
 		if ( 'status' === $operation ) { return $existing ? $this->status( $existing, $forum_id ) : $this->reply( 404, 'not_found' ); }
 		$article = $payload['article'] ?? null;
 		if ( ! is_array( $article ) || ! is_string( $article['title'] ?? null ) || ! is_string( $article['introduction'] ?? null ) || ! is_string( $article['url'] ?? null ) || ! is_string( $article['image'] ?? null ) || '' === trim( $article['title'] ) || mb_strlen( $article['title'] ) > 120 || mb_strlen( $article['introduction'] ) > 10000 || ! self::url( $article['url'] ) || ( $article['image'] && ! self::url( $article['image'] ) ) ) { return $this->reply( 422, 'invalid_article' ); }
@@ -74,7 +81,7 @@ class gateway {
 	private function status( $record, $forum_id ) {
 		if ( (int) $record['forum_id'] !== $forum_id ) { return $this->reply( 409, 'conflict' ); }
 		if ( ! $record['topic_id'] || ! $record['post_id'] ) { return $this->reply( 409, 'unconfirmed' ); }
-		$post = $this->db->sql_fetchrow( $this->db->sql_query( 'SELECT post_visibility, forum_id FROM ' . POSTS_TABLE . ' WHERE post_id=' . (int) $record['post_id'] . ' AND topic_id=' . (int) $record['topic_id'] ) );
+		$post = $this->row( 'SELECT post_visibility, forum_id FROM ' . POSTS_TABLE . ' WHERE post_id=' . (int) $record['post_id'] . ' AND topic_id=' . (int) $record['topic_id'] );
 		if ( ! $post || (int) $post['forum_id'] !== $forum_id || ITEM_DELETED === (int) $post['post_visibility'] ) { return $this->reply( 410, 'removed' ); }
 		return $this->reply( 200, ITEM_APPROVED === (int) $post['post_visibility'] ? 'accepted' : 'moderated', array( 'forum_id' => $forum_id, 'topic_id' => (int) $record['topic_id'], 'post_id' => (int) $record['post_id'] ) );
 	}

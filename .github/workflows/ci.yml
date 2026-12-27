@@ -12,6 +12,7 @@ jobs:
           php-version: '8.3'
           extensions: pdo_sqlite, sqlite3, dom, mbstring, curl
           coverage: none
+          tools: composer:v2
       - run: python3 scripts/setup_test_env.py
       - run: php tests/install.php
         env:
@@ -31,6 +32,11 @@ jobs:
           php tests/upgrade-package.php .test-env/blackfury-relay-2.4.99.zip
         env:
           WP_TEST_ROOT: ${{ github.workspace }}/.test-env/wordpress
+      - run: python3 scripts/setup_phpbb.py
+      - run: php tests/phpbb-integration.php
+        env:
+          PHPBB_TEST_ROOT: ${{ github.workspace }}/.test-env/phpbb
+      - run: find phpbb -name '*.php' -print0 | xargs -0 -n1 php -l
       - uses: actions/upload-artifact@v4
         with:
           name: wp-discord-post-blackfury

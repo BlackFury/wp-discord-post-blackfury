@@ -1,7 +1,11 @@
 # Changelog
 
-## À paraître
+## 2.3.0-beta.1 — Destinations et phpBB
 
+- Ajoute une destination phpBB, son connecteur autonome pour phpBB 3.3.17 et ses réglages de connexion.
+- Publie une introduction de 150 mots par défaut, le lien et l'image mise en avant distante cliquable vers l'article.
+- Sépare les tâches, les exclusions et les historiques par destination ; conserve le circuit et l'historique Discord.
+- Vérifie la connexion sans publier et rapproche les demandes non confirmées avec leur référence persistante.
 - Affiche BlackFury comme auteur et mainteneur de Relay ; conserve les crédits d'origine dans les sources et les archives de provenance.
 - Reporte la soumission à WordPress.org à une version plus avancée ; maintient le canal de distribution GitHub.
 

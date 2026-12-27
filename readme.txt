@@ -2,7 +2,7 @@
 Tags: discord, post, publish, server, chat, gaming, streaming, twitch, community, blog, woocommerce, contact form 7, jetpack
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0-beta.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,12 @@ Stable releases appear in WordPress when a newer verified ZIP is published on Gi
 Automatic installation is enabled per plugin in the WordPress Plugins screen.
 
 == Changelog ==
+
+= 2.3.0-beta.1 =
+* phpBB destination with an independent companion extension, introductions and linked featured images.
+* Per-destination histories, connection checks, independent delivery and article exclusions.
+* Durable publication references and reconciliation after unconfirmed requests.
+* See docs/PHPBB.md for setup and validation scope. Pre-release: test on staging first.
 
 = 2.2.0 =
 * Stable release of BlackFury Relay after the 2.2 beta migration.

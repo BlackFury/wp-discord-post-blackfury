@@ -16,6 +16,7 @@ expected = {
     "includes/class-wp-discord-post-woocommerce.php", "includes/functions-general.php",
     "includes/class-blackfury-relay.php", "includes/class-blackfury-relay-admin.php", "assets/relay.css", "assets/relay-editor.js", "docs/RELAY.md",
     "includes/class-blackfury-relay-updates.php", "includes/class-blackfury-relay-migration.php",
+    "includes/class-blackfury-relay-platforms.php", "includes/class-blackfury-relay-phpbb-client.php", "includes/class-blackfury-relay-platform-admin.php", "docs/PHPBB.md",
     "docs/DEPLOYMENT.md", "docs/AUDIT.md", "docs/VALIDATION.md", "docs/UPSTREAM.md", "docs/PUBLISHING.md", "docs/upstream-sha256.json",
 }
 with zipfile.ZipFile(archive) as package:
@@ -33,3 +34,17 @@ with zipfile.ZipFile(archive) as package:
     assert b"Nicola Mustone" in header and b"GPL-2.0+" in header
 assert hashlib.sha256(archive.read_bytes()).hexdigest() == archive.with_suffix(".zip.sha256").read_text().split()[0], "Checksum mismatch"
 print(f"PASS package: {len(expected)} files, correct plugin path, source equality, license and SHA256")
+
+import json
+companion = root / 'phpbb/blackfury/relay'
+companion_version = json.loads((companion / 'composer.json').read_text())['version']
+archive = root / 'dist' / f'blackfury-phpbb-relay-{companion_version}.zip'
+expected_companion = {'blackfury/relay/' + file.relative_to(companion).as_posix(): file for file in companion.rglob('*') if file.is_file()}
+expected_companion.update({'blackfury/relay/LICENSE': root / 'LICENSE', 'blackfury/relay/README.md': root / 'docs/PHPBB.md'})
+with zipfile.ZipFile(archive) as package:
+    assert len(package.namelist()) == len(set(package.namelist()))
+    assert set(package.namelist()) == set(expected_companion), 'Wrong companion contents/root'
+    for name, source in expected_companion.items():
+        assert package.read(name) == source.read_bytes().replace(b'\r\n', b'\n'), 'Stale companion file: ' + name
+assert hashlib.sha256(archive.read_bytes()).hexdigest() == archive.with_suffix('.zip.sha256').read_text().split()[0]
+print(f'PASS phpBB package: {len(expected_companion)} files, source equality, license and SHA256')

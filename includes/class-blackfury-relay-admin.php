@@ -31,7 +31,7 @@ class BlackFury_Relay_Dashboard {
 		if ( 'toplevel_page_' . self::PAGE !== $hook && ( ! $screen || 'post' !== $screen->base || 'post' !== $screen->post_type ) ) {
 			return;
 		}
-		wp_enqueue_style( 'blackfury-relay', plugins_url( 'assets/relay.css', BLACKFURY_RELAY_FILE ), array(), '2.2.0' );
+		wp_enqueue_style( 'blackfury-relay', plugins_url( 'assets/relay.css', BLACKFURY_RELAY_FILE ), array(), '2.3.0-beta.1' );
 	}
 
 	public function editor() {
@@ -53,8 +53,10 @@ class BlackFury_Relay_Dashboard {
 		}
 		$route = $this->relay->destination( $post, 'auto' );
 		$card = $this->posts->preview( $post, ! blackfury_relay_post_is_embed_enabled() );
+		$platform_destinations = array();
+		foreach ( BlackFury_Relay_Platforms::destinations() as $id => $d ) { if ( ! empty( $d['enabled'] ) ) { $platform_destinations[] = array( 'id' => $id, 'label' => $d['label'], 'preview' => BlackFury_Relay_Platforms::payload( $post, $d['words'] ?? 150 ) ); } }
 		$settings = array(
-			'platforms' => array_values( array_map( static function ( $id, $d ) { return array( 'id' => $id, 'label' => $d['label'] ); }, array_keys( array_filter( BlackFury_Relay_Platforms::destinations(), static function ( $d ) { return ! empty( $d['enabled'] ); } ) ), array_values( array_filter( BlackFury_Relay_Platforms::destinations(), static function ( $d ) { return ! empty( $d['enabled'] ); } ) ) ) ),
+			'platforms' => $platform_destinations,
 			'excludedMeta' => BlackFury_Relay_Platforms::EXCLUDED,
 			'meta' => BlackFury_Relay_Delivery::OVERRIDE,
 			'channels' => $channels,
@@ -69,7 +71,7 @@ class BlackFury_Relay_Dashboard {
 			),
 		);
 		$url = plugins_url( 'assets/relay-editor.js', BLACKFURY_RELAY_FILE );
-		wp_enqueue_script( 'blackfury-relay-editor', $url, array( 'wp-plugins', 'wp-data', 'wp-element', 'wp-components', 'wp-editor', 'wp-edit-post', 'wp-i18n' ), '2.2.0', true );
+		wp_enqueue_script( 'blackfury-relay-editor', $url, array( 'wp-plugins', 'wp-data', 'wp-element', 'wp-components', 'wp-editor', 'wp-edit-post', 'wp-i18n' ), '2.3.0-beta.1', true );
 		wp_add_inline_script( 'blackfury-relay-editor', 'window.blackfuryRelayEditor = ' . wp_json_encode( $settings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . ';', 'before' );
 	}
 
@@ -283,11 +285,13 @@ class BlackFury_Relay_Dashboard {
 	}
 
 	private function journal() {
+		$filter = isset( $_GET['bfr_channel'] ) && is_string( $_GET['bfr_channel'] ) ? sanitize_key( $_GET['bfr_channel'] ) : '';
 		$posts = get_posts( array(
 			'post_type' => 'post',
 			'post_status' => array( 'publish', 'private', 'draft', 'future', 'pending', 'trash' ),
 			'numberposts' => 50,
 			'meta_key' => BlackFury_Relay_Delivery::JOB,
+			'meta_query' => $filter ? array( array( 'key' => BlackFury_Relay_Delivery::JOB, 'value' => '"route";s:' . strlen( $filter ) . ':"' . $filter . '";', 'compare' => 'LIKE' ) ) : array(),
 			'orderby' => 'modified',
 		) );
 		?>

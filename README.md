@@ -1,6 +1,6 @@
 # BlackFury Relay
 
-**BlackFury Relay 2.2.0** est la première version stable indépendante. Elle comprend l'import depuis WP Discord Post, les mises à jour vérifiées via GitHub, le routage des articles, l'aperçu Discord, une file de livraison et un journal. Voir le [guide utilisateur](docs/RELAY.md).
+**BlackFury Relay 2.3.0-beta.1** prépare la diffusion des articles sur plusieurs plateformes. Discord et phpBB disposent d'envois et d'historiques séparés. phpBB reçoit l'introduction et l'image mise en avant, cliquable vers l'article. Voir le [guide phpBB](docs/PHPBB.md) et le [guide Discord](docs/RELAY.md).
 
 Développé et maintenu par **BlackFury**, sous licence **GPL-2.0-or-later**.
 Les crédits de la version d'origine et sa provenance sont conservés dans
@@ -22,7 +22,7 @@ complète des intégrations historiques.
 ## Installer
 
 Lire **[la procédure de déploiement et de retour arrière](docs/DEPLOYMENT.md)**.
-Utiliser `dist/blackfury-relay-2.2.0.zip`. Sa racine est
+Utiliser `dist/blackfury-relay-2.3.0-beta.1.zip`. Sa racine est
 `blackfury-relay/`, avec `blackfury-relay.php` directement dedans.
 Ne pas utiliser le ZIP automatique « Source code » de GitHub comme extension.
 
@@ -76,5 +76,7 @@ Ne jamais activer cette copie vulnérable sur un site accessible.
 - [Contribution](CONTRIBUTING.md), [sécurité](SECURITY.md), [historique](CHANGELOG.md)
 
 Les clés, webhooks, bases et sauvegardes restent hors du dépôt et de l'archive.
-Les workflows GitHub fournis n'ont pas été exécutés sur GitHub tant que le projet
-n'y a pas été publié.
+Les résultats de recette locale de cette branche sont dans [VALIDATION.md](docs/VALIDATION.md).
+Ils ne constituent pas une validation des nouvelles modifications par GitHub Actions.
+
+La destination phpBB, son connecteur et la recette sont documentés dans [PHPBB.md](docs/PHPBB.md).

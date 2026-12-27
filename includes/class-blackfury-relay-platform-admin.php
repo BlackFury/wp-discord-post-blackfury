@@ -8,7 +8,7 @@ final class BlackFury_Relay_Platform_Admin {
 		if ( ! $register ) { return; }
 		add_action( 'admin_menu', function () { add_submenu_page( 'blackfury-relay', __( 'Destinations and monitoring', 'blackfury-relay' ), __( 'Destinations and monitoring', 'blackfury-relay' ), 'manage_options', self::PAGE, array( $this, 'screen' ) ); } );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'manage' ) );
-		add_action( 'add_meta_boxes_post', function () { add_meta_box( 'blackfury-relay-platforms', __( 'Relay · Other destinations', 'blackfury-relay' ), array( $this, 'article' ), 'post', 'normal' ); } );
+		add_action( 'add_meta_boxes_post', function () { $screen = get_current_screen(); if ( $screen && $screen->is_block_editor() ) { return; } add_meta_box( 'blackfury-relay-platforms', __( 'Relay · Other destinations', 'blackfury-relay' ), array( $this, 'article' ), 'post', 'normal' ); } );
 		add_action( 'save_post_post', array( $this, 'save_article' ), 15, 2 );
 	}
 	private static function input( $key ) { return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : ''; }
@@ -79,7 +79,7 @@ final class BlackFury_Relay_Platform_Admin {
 			$job = get_post_meta( $post->ID, BlackFury_Relay_Platforms::job_key( $id ), true ); printf( '<tr><td><a href="%s">%s</a></td><td><strong>%s</strong>', esc_url( get_edit_post_link( $post ) ), esc_html( get_the_title( $post ) ), esc_html( $labels[ $job['status'] ] ?? $job['status'] ) );
 			if ( ! empty( $job['code'] ) ) { printf( ' <small>HTTP %s</small>', esc_html( $job['code'] ) ); } if ( ! empty( $job['reason'] ) ) { echo '<p>' . esc_html( str_replace( '_', ' ', $job['reason'] ) ) . '</p>'; }
 			if ( ! empty( $job['url'] ) && 'accepted' === $job['status'] ) { printf( '<p><a href="%s">%s</a></p>', esc_url( $job['url'] ), esc_html__( 'Open topic', 'blackfury-relay' ) ); }
-			if ( in_array( $job['status'], array( 'failed', 'uncertain', 'pending' ), true ) && ! wp_next_scheduled( BlackFury_Relay_Platforms::EVENT, array( $post->ID, $id ) ) ) { $this->form( 'retry', $id ); printf( '<input type="hidden" name="post_id" value="%d">', $post->ID ); submit_button( __( 'Reconcile / recover', 'blackfury-relay' ), 'secondary small', 'submit', false ); echo '</form>'; }
+			if ( in_array( $job['status'], array( 'failed', 'uncertain', 'pending', 'sending' ), true ) && ! wp_next_scheduled( BlackFury_Relay_Platforms::EVENT, array( $post->ID, $id ) ) ) { $this->form( 'retry', $id ); printf( '<input type="hidden" name="post_id" value="%d">', $post->ID ); submit_button( __( 'Reconcile / recover', 'blackfury-relay' ), 'secondary small', 'submit', false ); echo '</form>'; }
 			printf( '</td><td>%s</td></tr>', esc_html( wp_date( 'Y-m-d H:i', (int) $job['updated'] ) ) );
 		} echo '</tbody></table>';
 	}

@@ -1,6 +1,8 @@
 <?php
 // Real phpBB3.3.17 and a disposable SQLite database; no production requests.
 $root = getenv( 'PHPBB_TEST_ROOT' );
+$passed = false;
+register_shutdown_function( static function () use ( &$passed ) { if ( ! $passed ) { exit( 1 ); } } );
 if ( ! $root || ! is_file( $root . '/.blackfury-test-only' ) ) { throw new RuntimeException( 'Disposable phpBB required.' ); }
 $gateway_file = dirname( __DIR__ ) . '/phpbb/blackfury/relay/service/gateway.php';
 if ( ! is_file( $gateway_file ) ) { fwrite( STDERR, "FAIL connector: native phpBB gateway missing\n" ); exit( 1 ); }
@@ -33,12 +35,35 @@ function relay_call( $operation, $payload, $stale = false, $nonce = null ) {
     return $gateway->handle( $operation, array( 'connection' => 'fixture', 'time' => $time, 'nonce' => $nonce, 'signature' => hash_hmac( 'sha256', $signed, str_repeat( 's', 64 ) ) ), $body, true );
 }
 try {
+    check_relay( $phpbb_container->get( 'blackfury.relay.controller' ) instanceof \blackfury\relay\controller\main, 'Companion controller service did not load.' );
+    $router = $phpbb_container->get( 'router' );
+    $router->getContext()->setMethod( 'POST' );
+    $route = $router->match( '/blackfury-relay/v1/check' );
+    check_relay( 'blackfury.relay.controller:handle' === $route['_controller'], 'Companion route is not registered.' );
     $payload = array( 'reference' => bin2hex( random_bytes( 16 ) ), 'forum_id' => 2, 'article' => array( 'title' => 'Relay integration fixture', 'introduction' => 'Literal [b]introduction[/b] & source.', 'url' => 'https://source.example.invalid/article/', 'image' => 'https://source.example.invalid/image.jpg' ) );
     check_relay( 401 === relay_call( 'publish', $payload, true )[0], 'Stale authentication accepted.' );
     $result = relay_call( 'publish', $payload );
     check_relay( 200 === $result[0] && 'accepted' === $result[1]['status'], 'Native topic was not accepted: ' . json_encode( $result ) );
     $again = relay_call( 'publish', $payload );
     check_relay( $again[1]['topic_id'] === $result[1]['topic_id'], 'Repeated publication created another topic.' );
+    $race = $payload; $race['reference'] = bin2hex( random_bytes( 16 ) ); $race['article']['title'] = 'Concurrency ' . bin2hex( random_bytes( 8 ) );
+    putenv( 'RELAY_FIXTURE_PAYLOAD=' . base64_encode( json_encode( $race, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ) );
+    $children = array();
+    for ( $i = 0; $i < 2; ++$i ) {
+        $pipes = array(); $process = proc_open( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/phpbb-worker.php' ), array( 0 => array( 'pipe', 'r' ), 1 => array( 'pipe', 'w' ), 2 => array( 'pipe', 'w' ) ), $pipes );
+        check_relay( is_resource( $process ), 'Unable to start concurrent worker.' ); fclose( $pipes[0] ); $children[] = array( $process, $pipes );
+    }
+    $deadline = microtime( true ) + 30;
+    foreach ( $children as $child ) {
+        do { $state = proc_get_status( $child[0] ); if ( $state['running'] ) { usleep( 20000 ); } } while ( $state['running'] && microtime( true ) < $deadline );
+        if ( $state['running'] ) { foreach ( $children as $running ) { proc_terminate( $running[0] ); } throw new RuntimeException( 'Concurrent workers exceeded 30 seconds; possible database lock.' ); }
+        $output = stream_get_contents( $child[1][1] ); $errors = stream_get_contents( $child[1][2] ); fclose( $child[1][1] ); fclose( $child[1][2] ); $exit = proc_close( $child[0] );
+        if ( $exit < 0 && $state['exitcode'] >= 0 ) { $exit = $state['exitcode']; }
+        $reply = json_decode( $output, true );
+        check_relay( 0 === $exit && '' === $errors && is_array( $reply ) && in_array( $reply[0], array( 200, 409 ), true ), 'Concurrent worker failed: ' . $output . $errors );
+    }
+    $count = $db->sql_fetchfield( 'total', false, $db->sql_query( "SELECT COUNT(*) AS total FROM " . TOPICS_TABLE . " WHERE topic_title='" . $db->sql_escape( $race['article']['title'] ) . "'" ) );
+    check_relay( 1 === (int) $count, 'Concurrent workers created zero or multiple topics.' );
     $row = $db->sql_fetchrow( $db->sql_query( 'SELECT * FROM ' . POSTS_TABLE . ' WHERE post_id=' . (int) $result[1]['post_id'] ) );
     $rendered = generate_text_for_display( $row['post_text'], $row['bbcode_uid'], $row['bbcode_bitfield'], 7 );
     check_relay( false !== strpos( $rendered, '<img' ) && false !== strpos( $rendered, 'href="https://source.example.invalid/article/"' ) && false !== strpos( $rendered, 'src="https://source.example.invalid/image.jpg"' ), 'Linked remote featured image missing.' );
@@ -52,6 +77,18 @@ try {
     check_relay( 409 === relay_call( 'status', $pending_payload )[0] && 409 === relay_call( 'publish', $pending_payload )[0], 'Interrupted publication claim was automatically released.' );
     $bad_image = $payload; $bad_image['reference'] = bin2hex( random_bytes( 16 ) ); $bad_image['article']['image'] = 'https://source.example.invalid/a.jpg[/img][url=evil]';
     check_relay( 422 === relay_call( 'publish', $bad_image )[0], 'Image URL injected BBCode.' );
+    $db->sql_query( 'UPDATE ' . FORUMS_TABLE . ' SET forum_status=' . ITEM_LOCKED . ' WHERE forum_id=2' );
+    check_relay( 403 === relay_call( 'check', $payload )[0], 'Locked forum accepted posts.' );
+    $db->sql_query( 'UPDATE ' . FORUMS_TABLE . ' SET forum_status=0 WHERE forum_id=2' );
+    require_once $phpbb_root_path . 'includes/acp/auth.php';
+    $permissions = new auth_admin();
+    $permissions->acl_set( 'user', 2, $bot_id, array( 'f_noapprove' => ACL_NEVER ) );
+    $moderated = $payload; $moderated['reference'] = bin2hex( random_bytes( 16 ) );
+    $moderated_result = relay_call( 'publish', $moderated );
+    check_relay( 200 === $moderated_result[0] && 'moderated' === $moderated_result[1]['status'], 'Native moderation permissions bypassed: ' . json_encode( $moderated_result ) );
+    $permissions->acl_set( 'user', 2, $bot_id, array( 'f_post' => ACL_NEVER ) );
+    check_relay( 403 === relay_call( 'check', $payload )[0], 'Native posting ACL bypassed.' );
+    $permissions->acl_set( 'user', 2, $bot_id, array( 'f_post' => ACL_YES ) );
     $db->sql_query( 'UPDATE ' . POSTS_TABLE . ' SET post_visibility=0 WHERE post_id=' . (int) $result[1]['post_id'] );
     check_relay( 'moderated' === relay_call( 'status', $payload )[1]['status'], 'Moderated topic reported as publicly accepted.' );
     $db->sql_query( 'UPDATE ' . USERS_TABLE . ' SET user_type=' . USER_INACTIVE . ' WHERE user_id=' . (int) $bot_id );
@@ -64,5 +101,6 @@ try {
     check_relay( 200 === relay_call( 'check', $payload, false, $nonce )[0] && 401 === relay_call( 'check', $payload, false, $nonce )[0], 'Request replay accepted.' );
     $config->set( 'blackfury_relay_enabled', 0 );
     check_relay( 403 === relay_call( 'check', $payload )[0], 'Revoked connector accepted a request.' );
-    echo "PASS native phpBB3.3.17: topic, image link, literal text, durable duplicate prevention, reconciliation, target restriction, replay and revocation\n";
+    $passed = true;
+    echo "PASS native phpBB3.3.17: routes, topic, linked image, literal text, concurrent workers, durable references, reconciliation, ACL, moderation, replay and revocation\n";
 } catch ( Throwable $e ) { fwrite( STDERR, 'FAIL phpBB: ' . $e->getMessage() . "\n" ); exit( 1 ); }

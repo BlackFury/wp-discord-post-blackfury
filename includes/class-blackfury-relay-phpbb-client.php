@@ -2,6 +2,13 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class BlackFury_Relay_PhpBB_Client {
+	public function parse_response( $response, $destination ) {
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( ! is_array( $data ) || 1 !== ( $data['protocol'] ?? null ) ) { return false; }
+		if ( 'not_found' === ( $data['status'] ?? '' ) ) { return array( 'status' => 'not_found' ); }
+		if ( ! in_array( $data['status'] ?? '', array( 'accepted', 'moderated' ), true ) || ! is_int( $data['topic_id'] ?? null ) || $data['topic_id'] < 1 || ! is_int( $data['post_id'] ?? null ) || $data['post_id'] < 1 || (int) $destination['forum'] !== ( $data['forum_id'] ?? null ) ) { return false; }
+		return array( 'status' => $data['status'], 'topic_id' => $data['topic_id'], 'post_id' => $data['post_id'], 'url' => trailingslashit( $destination['url'] ) . 'viewtopic.php?t=' . $data['topic_id'] );
+	}
 	public static function valid_url( $url ) {
 		$p = is_string( $url ) ? wp_parse_url( $url ) : false;
 		return $p && 'https' === ( $p['scheme'] ?? '' ) && ! empty( $p['host'] ) && ! isset( $p['user'] ) && ! isset( $p['pass'] ) && ! isset( $p['query'] ) && ! isset( $p['fragment'] ) && ! isset( $p['port'] );

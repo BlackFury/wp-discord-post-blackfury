@@ -27,7 +27,8 @@
         return h(Panel, {name: 'blackfury-relay', title: 'BlackFury Relay'},
             ...(settings.platforms || []).map(function (destination) {
                 const excluded = state.meta[settings.excludedMeta] || [];
-                return h(wp.components.CheckboxControl, {
+                const preview = destination.preview || {};
+                return h('div', {key: destination.id}, h(wp.components.CheckboxControl, {
                     key: destination.id,
                     label: destination.label,
                     checked: !excluded.includes(destination.id),
@@ -36,7 +37,11 @@
                         if (!enabled) next.push(destination.id);
                         editPost({meta: {[settings.excludedMeta]: next}});
                     }
-                });
+                }), h('details', null,
+                    h('summary', null, __('Preview saved introduction', 'blackfury-relay')),
+                    h('strong', null, preview.title), h('p', null, preview.introduction),
+                    preview.image && h('a', {href: preview.url, target: '_blank', rel: 'noopener noreferrer'}, h('img', {src: preview.image, alt: '', style: {maxWidth: '100%', height: 'auto'}}))
+                ));
             }),
             h(wp.components.SelectControl, {
                 label: __('Discord destination', 'blackfury-relay'),

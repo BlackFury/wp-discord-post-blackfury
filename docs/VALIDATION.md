@@ -1,5 +1,32 @@
 # Validation BlackFury Relay
 
+## Préversion 2.3.0-beta.1 — Destinations et phpBB
+
+La recette locale ajoute les destinations indépendantes à WordPress 7.1.4,
+PHP 8.3 et SQLite. La suite comprend 45 cas, avec configuration protégée,
+conservation des secrets, exclusion par destination, absence de fuite REST,
+mode phpBB seul, isolation des historiques et annulation après protection
+d'un article. Les contrôles Discord, migration et mise à jour restent inclus.
+
+Le connecteur est installé comme une extension dans phpBB 3.3.17 réel, issu
+du tag officiel figé avec SHA-256 et de son composer.lock. Les tests utilisent
+une base SQLite et des comptes synthétiques. Ils couvrent l'enregistrement
+des routes et services, la création native d'un sujet, l'image distante
+cliquable, le texte BBCode littéral, deux processus concurrents pour la même
+référence, la réponse perdue, le conflit de contenu, une référence interrompue,
+les ACL, la modération native, une rubrique verrouillée, un compte inactif,
+les restrictions de rubrique, les rejeux et la révocation de la connexion.
+
+Les archives sont séparées : 34 fichiers WordPress et 16 fichiers phpBB,
+chacune avec licence, comparaison aux sources et SHA-256. La procédure de
+construction ne remplace pas les artefacts publiés de la stable 2.2.0.
+
+Les appels HTTP de la suite WordPress sont interceptés ; la suite phpBB exerce
+le service natif et la base locale, sans échange HTTPS entre deux serveurs.
+Le forum BlackFury Communauté réel, les autres moteurs SQL, les autres versions
+phpBB et la réception HTTPS derrière le proxy de production restent à recetter.
+Le suivi affiche le dernier état connu et ne sonde pas en continu les plateformes.
+
 ## Version stable 2.2.0
 
 La version 2.2.0 reprend le comportement de la bêta 2 avec des numéros de version

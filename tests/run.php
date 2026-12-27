@@ -4,6 +4,8 @@ $cases = array_merge( $cases, array( 'relay-http-failure', 'relay-delivery', 're
 $cases = array_merge( $cases, array( 'independent-migrate', 'independent-batch', 'independent-overlap', 'independent-update' ) );
 $failed = 0;
 $cases[] = 'platform-admin';
+$cases[] = 'platform-rest';
+$cases = array_merge( $cases, array( 'platform-discord-off', 'platform-isolation', 'platform-privacy-after-queue' ) );
 $cases = array_merge( $cases, array( 'platform-payload', 'platform-private', 'platform-optout', 'platform-delivery', 'platform-uncertain', 'platform-changed' ) );
 foreach ( $cases as $case ) {
     $command = escapeshellarg( PHP_BINARY ) . ' -c ' . escapeshellarg( php_ini_loaded_file() ?: '' ) . ' ' . escapeshellarg( __DIR__ . '/case.php' ) . ' ' . escapeshellarg( $case );
