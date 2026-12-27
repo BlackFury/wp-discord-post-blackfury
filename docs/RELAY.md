@@ -1,8 +1,10 @@
-# BlackFury Relay 2.2 bêta
+# BlackFury Relay 2.2
 
-BlackFury Relay est un fork GPL de WP Discord Post par Nicola Mustone. La bêta se concentre sur les articles WordPress et leur livraison vers Discord.
+BlackFury Relay est un fork GPL de WP Discord Post par Nicola Mustone. La version 2.2 se concentre sur les articles WordPress et leur livraison vers Discord.
 
 ## Installer et essayer
+
+Depuis Relay 2.2 bêta 2, la mise à jour WordPress vers 2.2.0 conserve le dossier et les données de Relay. L'import depuis WP Discord Post n'est à effectuer qu'au premier basculement.
 
 1. Sur une copie de préproduction, faire une sauvegarde en suivant [DEPLOYMENT.md](DEPLOYMENT.md). Utiliser un webhook Discord réservé aux essais.
 2. Si WP Discord Post, le fork 2.1.1 ou Relay 2.2 bêta.1 est déjà présent, désactiver cette extension **sans la désinstaller**. Installer puis activer le nouveau ZIP, qui a son propre dossier `blackfury-relay`.
@@ -41,4 +43,4 @@ Le journal présente l'état courant des 50 derniers articles suivis. Il ne stoc
 
 Relever les tâches en attente, désactiver Relay et réactiver l'ancienne extension si son usage est nécessaire et sécurisé. Les réglages d'origine sont préservés. Les marqueurs écrits depuis la migration restent propres à Relay. Avant de reprendre les envois avec l'ancienne extension, réconcilier ces messages avec Discord pour éviter des doublons.
 
-Les tests de cette bêta interceptent le réseau. Ils ne valident pas la réception sur un serveur Discord réel.
+Les tests automatisés interceptent le réseau. La migration sur BlackFury.me a été effectuée pendant la bêta 2 et Discord a accepté le message de test. Vérifier également les destinations de chaque installation.

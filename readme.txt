@@ -3,7 +3,7 @@ Contributors: nicolamustone
 Tags: discord, post, publish, server, chat, gaming, streaming, twitch, community, blog, woocommerce, contact form 7, jetpack
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 2.2.0-beta.2
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,8 +12,8 @@ Preview, route and track WordPress article notifications sent to Discord.
 == Description ==
 
 BlackFury Relay builds on WP Discord Post 2.1.0 by Nicola Mustone.
-The 2.2 beta adds webhook-only article delivery, saved-draft previews, category routing,
-per-article opt-out, and a delivery journal. See docs/RELAY.md for the beta guide.
+Version 2.2 adds webhook-only article delivery, saved-draft previews, category routing,
+per-article opt-out, and a delivery journal. See docs/RELAY.md for the user guide.
 Version 2.1.1 replaces the unsafe meme GET link with a capability- and nonce-protected POST action,
 uses HTTPS for Giphy and omits private request data from debug logs.
 BlackFury Relay installs independently under blackfury-relay. Deactivate the
@@ -121,6 +121,12 @@ Stable releases appear in WordPress when a newer verified ZIP is published on Gi
 Automatic installation is enabled per plugin in the WordPress Plugins screen.
 
 == Changelog ==
+
+= 2.2.0 =
+* Stable release of BlackFury Relay after the 2.2 beta migration.
+* Independent plugin folder, temporary import from WP Discord Post, and verified stable updates from GitHub Releases.
+* Article routing, saved-draft previews, per-article opt-out and queued delivery tracking.
+* The WP Discord Post importer is scheduled for removal in 2.5.
 
 = 2.1.0 =
 * New: added option to disable the embed content added by the plugin and use the default one by Discord.

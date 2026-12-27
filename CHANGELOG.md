@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0 — Première version stable
+
+- Publication stable du parcours validé en bêta 2, sous l'identité indépendante BlackFury Relay.
+- Migration depuis WP Discord Post, routage éditorial, suivi des envois et mises à jour GitHub vérifiées.
+- L'importeur reste disponible jusqu'à la version 2.5, avec un garde-fou de publication.
+
 ## 2.2.0-beta.2 — Distribution indépendante
 
 - Identité, réglages et marqueurs propres à BlackFury Relay.

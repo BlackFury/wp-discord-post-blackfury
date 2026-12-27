@@ -1,6 +1,6 @@
 # Publication et mises à jour BlackFury Relay
 
-Le code de développement reste sur GitHub. Les installations WordPress utilisent les pièces jointes aux releases stables du dépôt BlackFury/wp-discord-post-blackfury. La bêta est distribuée comme ZIP à installer manuellement.
+Le code de développement reste sur GitHub. Les installations WordPress utilisent les pièces jointes aux releases stables du dépôt BlackFury/wp-discord-post-blackfury. Les préversions restent disponibles comme ZIP à installer manuellement.
 
 Pour préparer une release stable, aligner la version du fichier principal et le Stable tag du readme, puis exécuter les vérifications du dépôt et tester l’installation sur une préproduction. Publier la release avec un tag de la forme vX.Y.Z et le ZIP construit par scripts/build.py sous le nom blackfury-relay-X.Y.Z.zip. Joindre son fichier SHA-256. L’archive doit contenir blackfury-relay/blackfury-relay.php.
 

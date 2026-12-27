@@ -1,6 +1,6 @@
 # BlackFury Relay
 
-**2.2.0-beta.2** ajoute une identité indépendante, un import depuis WP Discord Post et les mises à jour via GitHub. Relay comprend aussi le routage des articles, l'aperçu Discord, une file de livraison et un journal. Voir le [guide de la bêta](docs/RELAY.md).
+**BlackFury Relay 2.2.0** est la première version stable indépendante. Elle comprend l'import depuis WP Discord Post, les mises à jour vérifiées via GitHub, le routage des articles, l'aperçu Discord, une file de livraison et un journal. Voir le [guide utilisateur](docs/RELAY.md).
 
 Relay est basé sur WP Discord Post 2.1.0 de **Nicola Mustone**, sous licence
 **GPL-2.0-or-later**. Le correctif historique date de la version 2.1.1.
@@ -21,7 +21,7 @@ complète des intégrations historiques.
 ## Installer
 
 Lire **[la procédure de déploiement et de retour arrière](docs/DEPLOYMENT.md)**.
-Utiliser `dist/blackfury-relay-2.2.0-beta.2.zip`. Sa racine est désormais
+Utiliser `dist/blackfury-relay-2.2.0.zip`. Sa racine est
 `blackfury-relay/`, avec `blackfury-relay.php` directement dedans.
 Ne pas utiliser le ZIP automatique « Source code » de GitHub comme extension.
 

@@ -1,4 +1,30 @@
-# Validation locale — 2026-11-11
+# Validation BlackFury Relay
+
+## Version stable 2.2.0
+
+La version 2.2.0 reprend le comportement de la bêta 2 avec des numéros de version
+et une documentation de release alignés. La suite actuelle comprend 34 cas sur
+WordPress 7.1.4, PHP 8.3 et SQLite. Elle couvre les réglages, les publications
+programmées, le routage, la sauvegarde REST Gutenberg, les autorisations, les
+limitations Discord, les réponses incertaines, l'import paginé et les mises à jour.
+
+Les contrôles de paquet vérifient les 30 fichiers du ZIP, leur correspondance avec
+les sources et leur empreinte. Des tests séparés vérifient l'installation et les
+réactivations dans WordPress, puis le refus d'un ZIP corrompu et l'installation
+d'une version synthétique vérifiée par le moteur de mise à jour WordPress.
+
+La bêta 2 a été installée sur BlackFury.me. L'import a été confirmé terminé et les
+11 réglages visibles ont été comparés avant et après. Discord a accepté le message
+de test. L'utilisateur a confirmé le fonctionnement avant d'autoriser la release.
+
+Le réseau des tests automatisés reste simulé. Les intégrations facultatives,
+les versions minimales déclarées et le multisite nécessitent une recette dédiée.
+L'acceptation d'un message par Discord ne prouve pas sa lecture par les membres.
+
+## Archives de validation du correctif 2.1.1 — 2026-11-11
+
+Les résultats et limites ci-dessous décrivent la version historique 2.1.1.
+Les chemins et le nombre de fichiers de cette archive ne s'appliquent pas au ZIP Relay.
 
 ## Environnement effectivement exécuté
 

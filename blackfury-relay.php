@@ -8,7 +8,7 @@
  * Plugin Name: BlackFury Relay
  * Plugin URI:  https://github.com/BlackFury/wp-discord-post-blackfury
  * Description: Preview, route and track WordPress article notifications sent to Discord.
- * Version:     2.2.0-beta.2
+ * Version:     2.2.0
  * Update URI:  https://github.com/BlackFury/wp-discord-post-blackfury
  * Requires at least: 5.8
  * Requires PHP: 7.4
