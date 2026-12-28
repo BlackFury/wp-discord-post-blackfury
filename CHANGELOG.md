@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0 — Destinations et phpBB
+
+- Publication stable du flux phpBB validé sur BlackFury Communauté, avec introduction, image cliquable et suivi par destination.
+- Mise à jour native depuis la bêta et la 2.2.0 par le canal GitHub. Les destinations, leurs réglages et leurs historiques restent disponibles après l'installation.
+
 ## 2.3.0-beta.1 — Destinations et phpBB
 
 - Ajoute une destination phpBB, son connecteur autonome pour phpBB 3.3.17 et ses réglages de connexion.

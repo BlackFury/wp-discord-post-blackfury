@@ -1,5 +1,17 @@
 # Validation BlackFury Relay
 
+## Version stable 2.3.0 — Recette sur BlackFury Communauté
+
+La stable reprend les fonctionnalités de la bêta. Sur WordPress 7.2 et phpBB
+3.3.17, la recette a vérifié un sujet dans la rubrique « Le Forum » avec 150
+mots et une image cliquable qui ouvre l'article WordPress. Relay a affiché
+l'état « Publié », le lien du sujet et HTTP 200. Les publications de recette ont
+été retirées, puis la destination phpBB a été activée aux côtés de Discord.
+
+La suite locale couvre le remplacement de la bêta et de la 2.2.0 par le ZIP
+stable, le refus d'une archive corrompue et la conservation des réglages et
+marqueurs d'envoi.
+
 ## Préversion 2.3.0-beta.1 — Destinations et phpBB
 
 La recette locale ajoute les destinations indépendantes à WordPress 7.1.4,
@@ -28,8 +40,8 @@ construction ne remplace pas les artefacts publiés de la stable 2.2.0.
 
 Les appels HTTP de la suite WordPress sont interceptés ; la suite phpBB exerce
 le service natif et la base locale, sans échange HTTPS entre deux serveurs.
-Le forum BlackFury Communauté réel, les autres moteurs SQL, les autres versions
-phpBB et la réception HTTPS derrière le proxy de production restent à recetter.
+La recette réelle sur BlackFury Communauté est décrite ci-dessus. Les autres
+moteurs SQL et versions phpBB nécessitent une recette dédiée.
 Le suivi affiche le dernier état connu et ne sonde pas en continu les plateformes.
 Point de présentation à harmoniser : le nouveau sous-écran de destinations
 conserve les styles WordPress standards, sans charger l'habillage Relay dédié.

@@ -1,6 +1,6 @@
 # Relayer des articles vers phpBB
 
-Cette préversion apporte deux destinations : Discord et phpBB. Le registre
+Relay 2.3 prend en charge Discord et phpBB. Le registre
 `blackfury_relay_providers` prépare les prochains connecteurs ; ils ne sont pas
 encore fournis. Chaque connexion phpBB possède sa file et son historique. Le
 journal Discord existant reste accessible et peut être filtré par salon.
@@ -11,7 +11,7 @@ Tester d'abord sur une copie du forum et sauvegarder WordPress et phpBB.
 Le connecteur cible phpBB **3.3.17** et PHP **7.4+** avec DOM/XML ; la recette utilise PHP 8.3
 et SQLite. Les autres versions et moteurs SQL nécessitent une recette dédiée.
 
-1. Décompresser `blackfury-phpbb-relay-0.1.0.zip` dans le répertoire `ext` du
+1. Décompresser le [connecteur phpBB 0.1.0](https://github.com/BlackFury/wp-discord-post-blackfury/releases/download/v2.3.0-beta.1/blackfury-phpbb-relay-0.1.0.zip) dans le répertoire `ext` du
    forum. Le fichier doit se trouver dans `ext/blackfury/relay/composer.json`.
 2. Dans **ACP → Personnaliser → Gérer les extensions**, activer **BlackFury Relay**.
 3. Créer un compte ordinaire dédié, par exemple **BlackFury Relay**, et relever
@@ -39,8 +39,9 @@ du cœur phpBB ni dépendance à w3all n'est nécessaire.
 
 ## Configurer WordPress
 
-Installer `blackfury-relay-2.3.0-beta.1.zip` en remplacement de Relay, sans le
-désinstaller. Les réglages Discord, la migration et l'historique sont conservés.
+Installer Relay 2.3.0 via la mise à jour WordPress ou son ZIP. La bêta et la
+2.2.0 se mettent à jour dans le même dossier. Un connecteur phpBB 0.1.0 déjà
+configuré reste compatible. WordPress conserve les réglages et les historiques.
 
 Dans **BlackFury Relay → Destinations et suivi** (ou **Destinations and monitoring**) :
 
@@ -106,5 +107,6 @@ réglages et le module ACP ; ne pas réactiver sans reconfiguration.
 Après une interruption du connecteur, un verrou de compte peut retarder un
 nouvel envoi jusqu'à cinq minutes ; il expire automatiquement.
 
-Le connecteur et cette préversion n'ont pas encore été installés sur le forum
-BlackFury Communauté réel. Une recette réelle séparée reste nécessaire.
+La recette sur BlackFury Communauté a vérifié la publication dans « Le Forum »,
+l'introduction de 150 mots, l'image liée à l'article et la confirmation de
+l'envoi dans Relay. Les publications de recette ont ensuite été retirées.
